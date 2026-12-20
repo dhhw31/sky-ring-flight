@@ -233,9 +233,44 @@ function drawMinimap(ctx, s) {
   ctx.restore();
 }
 
+/** Big launch splash over the live scene for the first seconds of a flight. */
+export function drawSplash(ctx, s) {
+  const a = Math.max(0, Math.min(1, s.splash / 1.4));
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 84px system-ui, sans-serif';
+  const g = ctx.createLinearGradient(0, 96, 0, 178);
+  g.addColorStop(0, '#fff7d6'); g.addColorStop(0.55, '#ffc21f'); g.addColorStop(1, '#ff7a00');
+  ctx.shadowColor = 'rgba(255,122,0,.9)'; ctx.shadowBlur = 34;
+  ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(8,26,52,.92)';
+  ctx.strokeText('SKY RING FLIGHT', W / 2, 140);
+  ctx.fillStyle = g;
+  ctx.fillText('SKY RING FLIGHT', W / 2, 140);
+  ctx.shadowBlur = 0;
+  ctx.font = 'bold 25px system-ui, sans-serif';
+  ctx.lineWidth = 6;
+  ctx.strokeText('12 RINGS · SNOW CANYON · ONE RUNWAY', W / 2, 196);
+  ctx.fillStyle = '#eaf6ff';
+  ctx.fillText('12 RINGS · SNOW CANYON · ONE RUNWAY', W / 2, 196);
+  ctx.restore();
+}
+
 export function drawTitle(ctx, s) {
-  panel(ctx, W / 2 - 450, 108, 900, 330, 24);
-  label(ctx, 'SKY RING FLIGHT', W / 2, 182, 68, '#ffe9b0');
+  ctx.fillStyle = 'rgba(8,22,44,.42)';
+  ctx.beginPath(); ctx.roundRect(W / 2 - 470, 96, 940, 352, 24); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,194,31,.75)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 82px system-ui, sans-serif';
+  const tg = ctx.createLinearGradient(0, 120, 0, 205);
+  tg.addColorStop(0, '#fff7d6'); tg.addColorStop(0.55, '#ffc21f'); tg.addColorStop(1, '#ff7a00');
+  ctx.shadowColor = 'rgba(255,122,0,.9)'; ctx.shadowBlur = 30;
+  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(8,26,52,.92)';
+  ctx.strokeText('SKY RING FLIGHT', W / 2, 170);
+  ctx.fillStyle = tg;
+  ctx.fillText('SKY RING FLIGHT', W / 2, 170);
+  ctx.restore();
   label(ctx, 'Thread 12 glowing rings over the snow-mountain canyon, then land on the strip.', W / 2, 238, 20, TEXT);
   const rows = [
     ['← → / A D', 'bank & turn'], ['↑ ↓ / W S', 'climb & dive'],

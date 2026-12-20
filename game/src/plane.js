@@ -9,7 +9,20 @@ export function drawPlane(ctx, cx, cy, scale, rollDeg, pitchDeg, time, throttle)
   ctx.scale(scale, scale * (1 - Math.abs(pitchDeg) * 0.004));
   ctx.translate(0, pitchDeg * 0.7);
 
-  const ink = '#20303f';
+  const ink = '#16222e';
+
+  // ---- wingtip vapour trails streaming toward the camera ----
+  for (const s of [-1, 1]) {
+    const trail = ctx.createLinearGradient(s * 200, -14, s * 300, 150);
+    trail.addColorStop(0, 'rgba(255,255,255,.85)');
+    trail.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = trail;
+    ctx.beginPath();
+    ctx.moveTo(s * 196, -20);
+    ctx.quadraticCurveTo(s * 268, 40, s * 330, 168);
+    ctx.quadraticCurveTo(s * 252, 66, s * 202, -2);
+    ctx.closePath(); ctx.fill();
+  }
 
   // ---- tail feathers (behind fuselage) ----
   ctx.fillStyle = '#c33d2e';
@@ -33,7 +46,7 @@ export function drawPlane(ctx, cx, cy, scale, rollDeg, pitchDeg, time, throttle)
   // ---- main wings ----
   for (const s of [-1, 1]) {
     const g = ctx.createLinearGradient(0, -6, 0, 44);
-    g.addColorStop(0, '#e85a44'); g.addColorStop(0.55, '#cf4030'); g.addColorStop(1, '#a52c20');
+    g.addColorStop(0, '#ff6a3d'); g.addColorStop(0.5, '#e62e1b'); g.addColorStop(1, '#8f1208');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(s * 16, 2);
@@ -41,7 +54,7 @@ export function drawPlane(ctx, cx, cy, scale, rollDeg, pitchDeg, time, throttle)
     ctx.quadraticCurveTo(s * 208, -22, s * 204, -8);    // rounded tip
     ctx.quadraticCurveTo(s * 120, 16, s * 30, 34);      // trailing edge
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(32,48,63,.55)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(22,34,46,.8)'; ctx.lineWidth = 3; ctx.stroke();
     // cream tip band + roundel
     ctx.fillStyle = '#f7efdb';
     ctx.beginPath();
@@ -85,7 +98,7 @@ export function drawPlane(ctx, cx, cy, scale, rollDeg, pitchDeg, time, throttle)
 
   // ---- canopy with pilot silhouette and glass shine ----
   const glass = ctx.createLinearGradient(-20, -38, 20, 16);
-  glass.addColorStop(0, '#bfe6ff'); glass.addColorStop(0.5, '#4d8fc4'); glass.addColorStop(1, '#1d4e79');
+  glass.addColorStop(0, '#d8f4ff'); glass.addColorStop(0.45, '#1f8fe0'); glass.addColorStop(1, '#0a2f5e');
   ctx.fillStyle = glass;
   ctx.beginPath();
   ctx.moveTo(0, -40);
@@ -102,7 +115,7 @@ export function drawPlane(ctx, cx, cy, scale, rollDeg, pitchDeg, time, throttle)
   ctx.beginPath(); ctx.arc(0, -9, 9.5, Math.PI * 1.05, Math.PI * 1.95); ctx.lineWidth = 3;
   ctx.strokeStyle = '#f2c14e'; ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.55)'; // shine
-  ctx.beginPath(); ctx.ellipse(-9, -24, 5, 13, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-9, -24, 7, 16, 0.5, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(20,40,60,.8)'; ctx.lineWidth = 2; // canopy frame
   ctx.beginPath(); ctx.moveTo(-22, -6); ctx.quadraticCurveTo(0, 2, 22, -6); ctx.stroke();
 

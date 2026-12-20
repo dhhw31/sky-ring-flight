@@ -8,7 +8,7 @@ import {
   drawRunway, drawRings, drawParticles, drawVignette,
 } from './render.js';
 import { drawPlane, drawPlaneShadow } from './plane.js';
-import { drawHud, drawTitle, drawEndCard, drawPaused } from './hud.js';
+import { drawHud, drawTitle, drawEndCard, drawPaused, drawSplash } from './hud.js';
 import { Input } from './input.js';
 import { FlightAudio } from './audio.js';
 
@@ -24,7 +24,7 @@ function freshState() {
   return {
     state: 'title', // title | playing | paused | landed | crashed | complete
     time: 0, elapsed: 0, score: 0, ringsHit: 0, combo: 0, bestCombo: 0,
-    boost: 1, message: '', messageT: 0, banner: '', endReason: '',
+    boost: 1, message: '', messageT: 0, banner: '', endReason: '', splash: 0,
     rings: buildRings(), nextRing: 0, frozen: false,
     plane: {
       x: 0, alt: 92, z: 0, speed: 148, heading: 42,
@@ -39,6 +39,7 @@ function startFlight() {
   s = freshState();
   s.time = keepTime;
   s.state = 'playing';
+  s.splash = 3.2;
   s.banner = 'FLY THROUGH RING 1!';
   audio.ensure();
   status.textContent = 'Flight started. Fly through the glowing rings.';
@@ -54,6 +55,7 @@ function endFlight(state, reason, bonus = 0) {
 
 function update(dt) {
   s.time += dt;
+  if (s.splash > 0) s.splash = Math.max(0, s.splash - dt);
   if (s.messageT > 0) s.messageT = Math.max(0, s.messageT - dt * 0.55);
 
   if (s.state === 'title') {
@@ -163,13 +165,14 @@ function render() {
   ctx.restore();
 
   drawParticles(ctx, p, s.time, p.speed);
-  const planeY = H * 0.585 - p.pitch * 3.2;
-  drawPlane(ctx, W / 2, planeY, 0.92, p.roll, p.pitch, s.time, p.throttle);
+  const planeY = H * 0.615 - p.pitch * 3.2;
+  drawPlane(ctx, W / 2, planeY, 1.24, p.roll, p.pitch, s.time, p.throttle);
   drawVignette(ctx);
 
   if (s.state === 'title') drawTitle(ctx, s);
   else {
     drawHud(ctx, s);
+    if (s.splash > 0 && s.state === 'playing') drawSplash(ctx, s);
     if (s.state === 'paused') drawPaused(ctx);
     if (['landed', 'crashed', 'complete'].includes(s.state)) drawEndCard(ctx, s);
   }
@@ -189,13 +192,13 @@ function stageShot(name) {
   if (name === 'cover') {
     markHit(5);
     const ring = s.rings[5];
-    Object.assign(p, { x: ring.x - 8, alt: ring.y + 7, z: ring.z - 310, speed: 168, heading: 42, roll: -9, pitch: 2, throttle: 0.78 });
+    Object.assign(p, { x: ring.x - 6, alt: ring.y + 4, z: ring.z - 185, speed: 196, heading: 42, roll: -17, pitch: 2, throttle: 0.92 });
     s.score = 12500; s.elapsed = 74; s.combo = 3; s.bestCombo = 3; s.boost = 0.82;
-    s.banner = 'RING 6 AHEAD'; s.time = 12.4;
+    s.banner = ''; s.splash = 3.2; s.time = 12.4;
   } else if (name === 'rings') {
     markHit(6);
     const ring = s.rings[6];
-    Object.assign(p, { x: ring.x - 20, alt: ring.y - 5, z: ring.z - 118, speed: 184, heading: 57, roll: -34, pitch: 6, throttle: 0.88 });
+    Object.assign(p, { x: ring.x - 14, alt: ring.y - 4, z: ring.z - 96, speed: 208, heading: 57, roll: -36, pitch: 6, throttle: 0.96 });
     s.score = 18900; s.elapsed = 96; s.combo = 4; s.bestCombo = 4; s.boost = 0.64;
     s.message = '+1,000  COMBO ×4'; s.messageT = 1.6;
     s.banner = 'THREAD THE RING!'; s.time = 21.7;
